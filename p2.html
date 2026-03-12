@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventPro Studio | Premium Build 2026</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Outfit:wght@300;400;600&family=Dancing+Script:wght@700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #d4af37;
+            --premium: #ff4757;
+            --bg-deep: #050508;
+            --glass: rgba(255, 255, 255, 0.03);
+            --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --upi-blue: #00baf2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-deep);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- AMBIENT BACKGROUND ANIMATION --- */
+        .aura {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            filter: blur(120px);
+            opacity: 0.35;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            animation: drift 15s infinite alternate;
+        }
+
+        #b1 {
+            width: 600px;
+            height: 600px;
+            background: var(--accent);
+            top: -10%;
+            left: -10%;
+            animation: driftSlow 20s infinite alternate;
+        }
+
+        #b2 {
+            width: 500px;
+            height: 500px;
+            background: #6c5ce7;
+            bottom: -10%;
+            right: -10%;
+            animation: driftFast 25s infinite alternate;
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            to {
+                transform: translate(120px, 100px) rotate(45deg);
+            }
+        }
+
+        @keyframes driftSlow {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(80px, 60px) rotate(22deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        @keyframes driftFast {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(150px, 120px) rotate(45deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* --- AUTHENTICATION OVERLAY --- */
+        #authOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--bg-deep);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            width: 400px;
+            padding: 50px;
+            border-radius: 35px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(50px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            animation: slideInUp 0.6s ease-out;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-link {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        /* --- MAIN APP LAYOUT --- */
+        .app-shell {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 340px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(40px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .right-sidebar {
+            border-right: none;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .workspace {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2000px;
+            padding: 40px;
+            background: radial-gradient(circle at center, #151515, #000);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .workspace::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(108, 92, 231, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* --- UI ELEMENTS --- */
+        .logo-text {
+            font-family: 'Cinzel Decorative';
+            color: var(--accent);
+            font-size: 1.5rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .logo-text:hover {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.6), 0 0 10px rgba(212, 175, 55, 0.3);
+            transform: scale(1.05);
+        }
+
+        .section-label {
+            font-size: 0.65rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 3px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3), inset 0 0 8px rgba(212, 175, 55, 0.1);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-main {
+            padding: 16px;
+            background: var(--accent);
+            color: #000;
+            font-weight: 800;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-main:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-main:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        /* --- THE INVITATION CARD --- */
+        .card {
+            width: 400px;
+            height: 580px;
+            background: #fff;
+            color: #111;
+            padding: 50px;
+            text-align: center;
+            border: 15px double #222;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.9);
+            position: relative;
+            transition: transform 0.1s, border 0.4s ease, box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            overflow: visible;
+            border-radius: 8px;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* --- ELEGANT BORDER STYLES --- */
+        .card.border-royal {
+            border: 12px solid;
+            border-image: linear-gradient(135deg, #d4af37 0%, #f4d584 50%, #d4af37 100%) 1;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3), 0 50px 100px rgba(0, 0, 0, 0.9);
+        }
+
+        .card.border-glow {
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.1), 0 50px 100px rgba(0, 0, 0, 0.9);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .card.border-modern {
+            border: 1px solid #ddd;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15), 0 0 1px rgba(212, 175, 55, 0.3);
+            border-radius: 20px;
+        }
+
+        .card.border-vintage {
+            border: 8px solid #8b7355;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3), 0 50px 100px rgba(0, 0, 0, 0.9);
+            background: linear-gradient(135deg, #fffef5 0%, #f9f5ed 100%);
+        }
+
+        .card.border-diamond {
+            border: 1px solid #d4af37;
+            clip-path: polygon(5% 0%, 95% 0%, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0% 95%, 0% 5%);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.4), 0 50px 100px rgba(0, 0, 0, 0.9);
+        }
+
+        .card.border-neon {
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, inset 0 0 10px rgba(0, 255, 136, 0.1), 0 50px 100px rgba(0, 0, 0, 0.9);
+            animation: neonFlicker 0.15s infinite;
+        }
+
+        .card.border-crystal {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(200, 200, 255, 0.4), 0 50px 100px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(255, 255, 255, 0.1);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 248, 255, 0.95) 100%);
+        }
+
+        .card.border-rose-gold {
+            border: 3px solid;
+            border-image: linear-gradient(135deg, #f4978e 0%, #d4a5a5 50%, #f4978e 100%) 1;
+            box-shadow: 0 0 25px rgba(244, 151, 142, 0.4), 0 50px 100px rgba(0, 0, 0, 0.9);
+        }
+
+        .card.border-sunset {
+            border: 2px solid;
+            border-image: linear-gradient(135deg, #ff6b6b 0%, #ffa500 50%, #ff6b6b 100%) 1;
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.5), 0 50px 100px rgba(0, 0, 0, 0.9);
+            animation: sunsetGlow 3s ease-in-out infinite;
+        }
+
+        .card.border-cosmic {
+            border: 2px solid;
+            border-image: linear-gradient(135deg, #9d4edd 0%, #00bbf9 50%, #9d4edd 100%) 1;
+            box-shadow: 0 0 30px rgba(157, 78, 221, 0.5), 0 50px 100px rgba(0, 0, 0, 0.9);
+            animation: cosmicShift 4s ease-in-out infinite;
+        }
+
+        .card.border-forest {
+            border: 4px solid #1b4332;
+            box-shadow: 0 0 20px rgba(27, 67, 50, 0.3), 0 50px 100px rgba(0, 0, 0, 0.9);
+            background: linear-gradient(135deg, #f1faee 0%, #e7f5ed 100%);
+        }
+
+        .card.border-marble {
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.1), 0 50px 100px rgba(0, 0, 0, 0.9);
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+        }
+
+        .card.theme-dark {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #fff;
+        }
+
+        .card.theme-dark .card-host {
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .card.theme-ocean {
+            background: linear-gradient(135deg, #e0f7ff 0%, #b3e5fc 100%);
+            color: #003d5c;
+        }
+
+        .card.theme-ocean .card-host {
+            color: #006494;
+        }
+
+        .card.theme-sunset {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe4b5 100%);
+            color: #8b4513;
+        }
+
+        .card.theme-sunset .card-host {
+            color: #d2691e;
+        }
+
+        .card.theme-rose {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%);
+            color: #6b2c5f;
+        }
+
+        .card.theme-rose .card-host {
+            color: #c71585;
+        }
+
+        .card.theme-emerald {
+            background: linear-gradient(135deg, #e8f8f5 0%, #d5f4e6 100%);
+            color: #0b5345;
+        }
+
+        .card.theme-emerald .card-host {
+            color: #0d7e54;
+        }
+
+        .card.theme-royal {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            color: #4a148c;
+        }
+
+        .card.theme-royal .card-host {
+            color: #7b1fa2;
+        }
+
+        .card.theme-coral {
+            background: linear-gradient(135deg, #ffe0b2 0%, #ffccbc 100%);
+            color: #bf360c;
+        }
+
+        .card.theme-coral .card-host {
+            color: #ff6f00;
+        }
+
+        .card.theme-midnight {
+            background: linear-gradient(135deg, #263238 0%, #37474f 100%);
+            color: #eceff1;
+        }
+
+        .card.theme-midnight .card-host {
+            color: #80deea;
+        }
+
+        .card.theme-gold {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffe082 100%);
+            color: #f57f17;
+        }
+
+        .card.theme-gold .card-host {
+            color: #fbc02d;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.6), inset 0 0 20px rgba(212, 175, 55, 0.1), 0 50px 100px rgba(0, 0, 0, 0.9); }
+            50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.8), inset 0 0 30px rgba(212, 175, 55, 0.15), 0 50px 100px rgba(0, 0, 0, 0.9); }
+        }
+
+        @keyframes neonFlicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, inset 0 0 10px rgba(0, 255, 136, 0.1), 0 50px 100px rgba(0, 0, 0, 0.9); }
+            20%, 24%, 55% { box-shadow: 0 0 5px #00ff88, 0 0 10px #00ff88, inset 0 0 5px rgba(0, 255, 136, 0.05), 0 50px 100px rgba(0, 0, 0, 0.9); }
+        }
+
+        @keyframes sunsetGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 165, 0, 0.5), 0 50px 100px rgba(0, 0, 0, 0.9); }
+            50% { box-shadow: 0 0 35px rgba(255, 165, 0, 0.7), 0 50px 100px rgba(0, 0, 0, 0.9); }
+        }
+
+        @keyframes cosmicShift {
+            0% { border-image: linear-gradient(135deg, #9d4edd 0%, #00bbf9 50%, #9d4edd 100%) 1; }
+            50% { border-image: linear-gradient(45deg, #00bbf9 0%, #9d4edd 50%, #00bbf9 100%) 1; }
+            100% { border-image: linear-gradient(135deg, #9d4edd 0%, #00bbf9 50%, #9d4edd 100%) 1; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes colorShift {
+            0% { color: #d4af37; text-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+            50% { color: #f4d584; text-shadow: 0 0 15px rgba(244, 213, 132, 0.7); }
+            100% { color: #d4af37; text-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+        }
+
+        .card-img {
+            width: 100%;
+            height: 130px;
+            border-radius: 8px;
+            margin: 20px 0;
+            background-size: cover;
+            background-position: center;
+            display: none;
+            border: 1px solid #ddd;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-img::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover .card-img::after {
+            opacity: 1;
+        }
+
+        .card-host {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: var(--accent);
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card:hover .card-host {
+            font-size: 3rem;
+            color: #d4af37;
+            text-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+        }
+
+        .dt-box {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-weight: 700;
+            margin: 20px 0;
+            border-top: 2px solid #f0f0f0;
+            border-bottom: 2px solid #f0f0f0;
+            padding: 12px 0;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .dt-box:hover {
+            border-top: 2px solid #d4af37;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        /* --- UPI PAYMENT MODAL --- */
+        #payOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(25px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pay-box {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            color: #111;
+            padding: 40px;
+            border-radius: 30px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2), 0 0 1px rgba(212, 175, 55, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .history-box {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            color: #111;
+            padding: 40px;
+            border-radius: 30px;
+            width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2), 0 0 1px rgba(212, 175, 55, 0.3);
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .upi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .upi-option {
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #efefef 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upi-option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .upi-option:hover {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #fffdf0 0%, #fff9e6 100%);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+        }
+
+        .upi-option:hover::before {
+            opacity: 1;
+        }
+
+        .upi-option img {
+            width: 50px;
+            transition: transform 0.4s ease;
+        }
+
+        .upi-option:hover img {
+            transform: scale(1.1);
+        }
+
+        .upi-option span {
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+        /* --- SOCIAL HUB --- */
+        .share-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .share-btn {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .share-btn:active {
+            transform: translateY(0px);
+        }
+
+        .btn-wa {
+            background: #25D366;
+        }
+
+        .btn-ig {
+            background: #E1306C;
+        }
+
+        .btn-fb {
+            background: #1877F2;
+        }
+
+        /* --- CO PILLS --- */
+        .co-status {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: floatIn 0.6s ease-out;
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .co-pill {
+            font-size: 0.65rem;
+            color: #555;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.5s ease;
+            padding: 4px 0;
+            position: relative;
+        }
+
+        .co-pill::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+        }
+
+        .co-pill.active {
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent);
+        }
+
+        .co-pill.active::after {
+            transform: scaleX(1);
+        }
+
+        /* --- GALLERY & UTILS --- */
+        .vault-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .vault-item:hover {
+            border-color: var(--accent);
+            background: rgba(212, 175, 55, 0.15);
+            transform: translateX(4px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .pro-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ff4757);
+            color: #fff;
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            float: right;
+            font-weight: 700;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* --- PAYMENT HISTORY MODAL --- */
+        #historyOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(25px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .history-item {
+            background: linear-gradient(135deg, #f5f5f5 0%, #efefef 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 12px 0;
+            text-align: left;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .history-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-item strong {
+            display: block;
+            color: #111;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .history-item small {
+            color: #666;
+            display: block;
+            font-size: 0.75rem;
+        }
+
+        .payment-status {
+            display: inline-block;
+            background: #25D366;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-top: 8px;
+        }
+
+        /* --- ENHANCED TOOL BUTTONS --- */
+        .tool-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tool-btn:hover {
+            border-color: var(--accent);
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateX(3px);
+        }
+
+        .tool-btn:hover::before {
+            left: 100%;
+        }
+
+        .design-preview {
+            display: inline-block;
+            width: 30px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="authOverlay">
+        <div class="auth-card">
+            <h1 class="logo-text">EventPro Studio</h1>
+            <p style="margin-bottom: 25px; color: #aaa; font-size: 0.8rem;">Professional Multi-Design Studio</p>
+            <input type="text" id="logUser" placeholder="Enter Username">
+            <input type="password" id="logPass" placeholder="Enter Password" style="margin-top:12px">
+            <button class="btn-main" style="margin-top:25px" onclick="handleLogin()">Launch Studio</button>
+            <p style="margin-top:25px; font-size:0.8rem; color:#666">First time? <span class="auth-link"
+                    onclick="handleRegister()">Register Account</span></p>
+        </div>
+    </div>
+
+    <div id="payOverlay">
+        <div class="pay-box">
+            <h2 style="font-family:'Cinzel Decorative'; margin-bottom:10px;">Select Payment</h2>
+            <p style="font-size:0.8rem; color:#666">Unlock Pro Animations & Borders for ₹99</p>
+            <div class="upi-grid">
+                <div class="upi-option" onclick="simulateUPI('PhonePe')">
+                    <img src="https://img.icons8.com/color/48/phone-pe.png"><span>PhonePe</span>
+                </div>
+                <div class="upi-option" onclick="simulateUPI('GPay')">
+                    <img src="https://img.icons8.com/color/48/google-pay.png"><span>Google Pay</span>
+                </div>
+            </div>
+            <button class="btn-main" style="background:#f5f5f5; color:#444;" onclick="closePayment()">Cancel</button>
+        </div>
+    </div>
+
+    <div id="historyOverlay">
+        <div class="history-box">
+            <h2 style="font-family:'Cinzel Decorative'; margin-bottom:20px;">Payment History</h2>
+            <div id="historyList" style="text-align: center; min-height: 100px;">
+                <p style="color: #999;">No payments yet</p>
+            </div>
+            <button class="btn-main" style="margin-top:20px; background:#f5f5f5; color:#444;" onclick="closeHistory()">Close</button>
+        </div>
+    </div>
+
+    <div class="aura">
+        <div class="blob" id="b1"></div>
+        <div class="blob" id="b2"></div>
+    </div>
+
+    <div class="co-status">
+        <span class="co-pill" id="co1">Identity Security</span>
+        <span class="co-pill" id="co2">Payment Logic</span>
+        <span class="co-pill" id="co3">Visual Graphics</span>
+        <span class="co-pill" id="co4">Persistent Multi-Storage</span>
+    </div>
+
+    <main class="app-shell" id="mainApp">
+        <aside class="sidebar">
+            <h1 class="logo-text">Host Panel</h1>
+            <p class="section-label">1. Occasion</p>
+            <select id="inOcc" onchange="sync()">
+                <option value="Wedding">Wedding Rituals</option>
+                <option value="Birthday">Birthday Bash</option>
+                <option value="House Warming">New Home Party</option>
+                <option value="Engagement">Engagement</option>
+            </select>
+
+            <p class="section-label">2. Core Info</p>
+            <input type="text" id="inHost" placeholder="Host Name" oninput="sync()">
+            <input type="date" id="inDate" oninput="sync()">
+            <input type="time" id="inTime" oninput="sync()">
+            <input type="text" id="inAddr" placeholder="Full Venue Address" oninput="sync()">
+
+            <p class="section-label">3. Social Sharing</p>
+            <div class="share-row">
+                <button class="share-btn btn-wa" onclick="shareInvite('WhatsApp')">WhatsApp</button>
+                <button class="share-btn btn-ig" onclick="shareInvite('Instagram')">Instagram</button>
+            </div>
+            <button class="share-btn btn-fb" style="width:100%; margin-top:8px"
+                onclick="shareInvite('Facebook')">Facebook Link</button>
+
+            <button class="btn-main" style="margin-top:20px" onclick="saveToVault()">Finalize & Save</button>
+            <button class="btn-main"
+                style="background:transparent; color:var(--premium); border:1px solid var(--premium); margin-top:auto"
+                onclick="location.reload()">Log Out</button>
+        </aside>
+
+        <section class="workspace">
+            <div class="card" id="card">
+                <p style="font-size: 0.6rem; letter-spacing: 5px; opacity: 0.6; font-weight: 600; text-transform: uppercase; margin-bottom: 5px;">✦ You Are Invited ✦</p>
+                <h1 id="outOcc" style="font-family:'Cinzel Decorative'; font-size: 2.2rem; margin: 15px 0;">Wedding</h1>
+                <div class="card-img" id="cardImg"></div>
+                <p style="font-size: 0.75rem; margin-top: 15px; font-weight: 300;">JOIN THE CELEBRATION OF</p>
+                <h2 id="outHost" class="card-host">Host Name</h2>
+                <div class="dt-box"><span id="outDate">DD/MM/YYYY</span> | <span id="outTime">00:00</span></div>
+                <p id="outAddr" style="font-size:0.85rem; color:#444; line-height: 1.6;">Venue Location Details</p>
+            </div>
+        </section>
+
+        <aside class="sidebar right-sidebar">
+            <h1 class="logo-text">Creative Suite</h1>
+
+            <p class="section-label">Borders & Effects</p>
+            <button class="tool-btn" onclick="applyBorder('standard')">⬜ Minimal Clean</button>
+            <button class="tool-btn" onclick="applyBorder('border-royal')">💎 Royal Gold <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-glow')">✨ Neon Shine <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-modern')">🔲 Modern Sharp</button>
+            <button class="tool-btn" onclick="applyBorder('border-vintage')">🎨 Vintage Charm</button>
+            <button class="tool-btn" onclick="applyBorder('border-diamond')">💠 Diamond Cut</button>
+            <button class="tool-btn" onclick="applyBorder('border-neon')">🌟 Cyber Neon <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-crystal')">❄️ Crystal Clear</button>
+            <button class="tool-btn" onclick="applyBorder('border-rose-gold')">🌸 Rose Gold <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-sunset')">🌅 Sunset Rainbow <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-cosmic')">🌌 Cosmic Dreams <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyBorder('border-forest')">🌿 Forest Fresh</button>
+            <button class="tool-btn" onclick="applyBorder('border-marble')">🪨 Marble White</button>
+
+            <p class="section-label">Color Themes</p>
+            <button class="tool-btn" onclick="applyTheme('standard', '')">⚪ Classic White</button>
+            <button class="tool-btn" onclick="applyTheme('theme-dark', '')">⬛ Elegant Dark <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyTheme('theme-ocean', '')">🌊 Ocean Blue</button>
+            <button class="tool-btn" onclick="applyTheme('theme-sunset', '')">🌅 Sunset Glow</button>
+            <button class="tool-btn" onclick="applyTheme('theme-rose', '')">🌹 Rose Blush</button>
+            <button class="tool-btn" onclick="applyTheme('theme-emerald', '')">💚 Emerald Green <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyTheme('theme-royal', '')">👑 Royal Purple <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyTheme('theme-coral', '')">🪸 Coral Sunset</button>
+            <button class="tool-btn" onclick="applyTheme('theme-midnight', '')">🌙 Midnight Sky <span
+                    class="pro-badge">PRO</span></button>
+            <button class="tool-btn" onclick="applyTheme('theme-gold', '')">✨ Golden Hour</button>
+
+            <p class="section-label">Pro & Payment</p>
+            <button class="tool-btn" onclick="openPayment()">Unlock Pro ₹99</button>
+            <button class="tool-btn" onclick="openHistory()">View Payment History</button>
+
+            <p class="section-label">Saved Multi-Designs</p>
+            <div id="vaultList" style="max-height: 120px; overflow-y: auto;"></div>
+
+            <p class="section-label">Asset Library</p>
+            <div id="assetGallery" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+        </aside>
+    </main>
+
+    <script>
+        let currentUser = "";
+        let isPro = false;
+        let vault = [];
+        let paymentHistory = [];
+        const card = document.getElementById('card');
+
+        function activateCO(id) { document.getElementById(id).classList.add('active'); }
+
+        /* --- ACCOUNT MODULE --- */
+        function handleRegister() {
+            const u = document.getElementById('logUser').value;
+            const p = document.getElementById('logPass').value;
+            if (u && p) { localStorage.setItem(`id_${u}`, p); alert("Registration Success! Please Login."); }
+        }
+        function handleLogin() {
+            const u = document.getElementById('logUser').value;
+            const p = document.getElementById('logPass').value;
+            if (localStorage.getItem(`id_${u}`) === p) {
+                currentUser = u;
+                isPro = localStorage.getItem(`pro_${u}`) === 'true';
+                document.getElementById('authOverlay').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'flex';
+                activateCO('co1');
+                loadVault();
+                loadPaymentHistory();
+                updateAssets();
+            } else { alert("Login Failed"); }
+        }
+
+        /* --- PAYMENT ENGINE --- */
+        function openPayment() { document.getElementById('payOverlay').style.display = 'flex'; }
+        function closePayment() { document.getElementById('payOverlay').style.display = 'none'; }
+        function openHistory() { document.getElementById('historyOverlay').style.display = 'flex'; renderPaymentHistory(); }
+        function closeHistory() { document.getElementById('historyOverlay').style.display = 'none'; }
+
+        function simulateUPI(app) {
+            const box = document.querySelector('.pay-box');
+            box.innerHTML = `<h3>Verifying ${app}...</h3><div style="width:100%; height:8px; background:#f0f0f0; border-radius:10px; margin-top:20px; overflow:hidden;"><div id="pb" style="width:0; height:100%; background:var(--accent); transition:2.5s linear;"></div></div>`;
+            setTimeout(() => document.getElementById('pb').style.width = '100%', 100);
+
+            setTimeout(() => {
+                isPro = true;
+                localStorage.setItem(`pro_${currentUser}`, 'true');
+                
+                // Save payment record
+                const payment = {
+                    id: 'TXN' + Date.now(),
+                    app: app,
+                    amount: 99,
+                    date: new Date().toLocaleString(),
+                    status: 'Success'
+                };
+                paymentHistory.push(payment);
+                savePaymentHistory();
+                
+                closePayment();
+                activateCO('co2');
+                alert("PRO Status Unlocked! All borders and animations are now free.");
+            }, 3000);
+        }
+
+        function savePaymentHistory() {
+            localStorage.setItem(`payments_${currentUser}`, JSON.stringify(paymentHistory));
+        }
+
+        function loadPaymentHistory() {
+            const data = localStorage.getItem(`payments_${currentUser}`);
+            paymentHistory = data ? JSON.parse(data) : [];
+        }
+
+        function renderPaymentHistory() {
+            const list = document.getElementById('historyList');
+            if (paymentHistory.length === 0) {
+                list.innerHTML = '<p style="color: #999;">No payments yet</p>';
+                return;
+            }
+            list.innerHTML = paymentHistory.map(p => `
+                <div class="history-item">
+                    <strong>₹${p.amount} - PRO Unlock</strong>
+                    <small>Transaction ID: ${p.id}</small>
+                    <small>Via: ${p.app}</small>
+                    <small>Date: ${p.date}</small>
+                    <div class="payment-status">${p.status}</div>
+                </div>
+            `).join('');
+        }
+
+        /* --- SHARING HUB --- */
+        function shareInvite(platform) {
+            const host = document.getElementById('inHost').value || "Our Team";
+            const link = window.location.href;
+            const text = encodeURIComponent(`✨ Special Invite from ${host}! Click to view design: ${link}`);
+
+            if (platform === 'WhatsApp') window.open(`https://wa.me/?text=${text}`, '_blank');
+            else if (platform === 'Facebook') window.open(`https://www.facebook.com/sharer/sharer.php?u=${link}`, '_blank');
+            else {
+                navigator.clipboard.writeText(text);
+                alert("Link Copied! You can now paste it into Instagram Direct Messages.");
+            }
+        }
+
+        /* --- DESIGN LOGIC --- */
+        function sync() {
+            document.getElementById('outOcc').innerText = document.getElementById('inOcc').value;
+            document.getElementById('outHost').innerText = document.getElementById('inHost').value || "Host Name";
+            document.getElementById('outDate').innerText = document.getElementById('inDate').value || "DD/MM/YYYY";
+            document.getElementById('outTime').innerText = document.getElementById('inTime').value || "00:00";
+            document.getElementById('outAddr').innerText = document.getElementById('inAddr').value || "Venue Address";
+        }
+
+        function applyPro(type) {
+            if ((type === 'border-royal' || type === 'border-glow') && !isPro) {
+                openPayment();
+                return;
+            }
+            card.classList.remove('border-royal', 'border-glow');
+            if (type !== 'standard') card.classList.add(type);
+            activateCO('co3');
+        }
+
+        function applyBorder(type) {
+            const proBorders = ['border-royal', 'border-glow', 'border-neon', 'border-rose-gold', 'border-sunset', 'border-cosmic'];
+            if (proBorders.includes(type) && !isPro) {
+                openPayment();
+                return;
+            }
+            card.classList.remove('border-royal', 'border-glow', 'border-modern', 'border-vintage', 'border-diamond', 'border-neon', 'border-crystal', 'border-rose-gold', 'border-sunset', 'border-cosmic', 'border-forest', 'border-marble');
+            if (type !== 'standard') card.classList.add(type);
+            activateCO('co3');
+        }
+
+        function applyTheme(theme, border) {
+            const proThemes = ['theme-dark', 'theme-emerald', 'theme-royal', 'theme-midnight'];
+            if (proThemes.includes(theme) && !isPro) {
+                openPayment();
+                return;
+            }
+            card.classList.remove('theme-dark', 'theme-ocean', 'theme-sunset', 'theme-rose', 'theme-emerald', 'theme-royal', 'theme-coral', 'theme-midnight', 'theme-gold');
+            if (theme !== 'standard') card.classList.add(theme);
+            activateCO('co3');
+        }
+
+        function updateAssets() {
+            const gallery = document.getElementById('assetGallery');
+            gallery.innerHTML = '';
+            const imgs = [
+                { n: 'Palace', i: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=300' },
+                { n: 'Grand Hall', i: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=300' },
+                { n: 'Modern Villa', i: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=300' }
+            ];
+            imgs.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'tool-btn'; btn.innerText = item.n;
+                btn.onclick = () => {
+                    const ci = document.getElementById('cardImg');
+                    ci.style.backgroundImage = `url('${item.i}')`; ci.style.display = 'block';
+                };
+                gallery.appendChild(btn);
+            });
+            sync();
+        }
+
+        /* --- MULTI-STORAGE VAULT --- */
+        function saveToVault() {
+            const data = { occ: document.getElementById('inOcc').value, host: document.getElementById('inHost').value, date: document.getElementById('inDate').value };
+            if (!data.host) return alert("Enter Host Name");
+            vault.push(data);
+            localStorage.setItem(`vault_${currentUser}`, JSON.stringify(vault));
+            renderVault();
+            activateCO('co4');
+            alert("Design final and saved to Vault!");
+        }
+
+        function loadVault() {
+            const data = localStorage.getItem(`vault_${currentUser}`);
+            vault = data ? JSON.parse(data) : [];
+            renderVault();
+        }
+
+        function renderVault() {
+            const list = document.getElementById('vaultList');
+            list.innerHTML = vault.map(v => `<div class='vault-item'><strong>${v.host}</strong><br><small>${v.occ} - ${v.date}</small></div>`).join('');
+        }
+
+        /* --- INTERACTIVE 3D --- */
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 40;
+            const y = (window.innerHeight / 2 - e.pageY) / 40;
+            card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+    </script>
+</body>
+
+</html>
